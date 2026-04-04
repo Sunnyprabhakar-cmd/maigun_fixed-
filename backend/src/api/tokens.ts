@@ -34,18 +34,15 @@ router.get('/', async (req: Request, res: Response) => {
   try {
     const prisma = (req as any).prisma as PrismaClient
     const tokens = await prisma.apiToken.findMany({
-      select: {
-        id: true,
-        name: true,
-        createdAt: true,
-        lastUsedAt: true
-      },
       orderBy: { createdAt: 'desc' }
     })
 
     // Add masked token for display
     const maskedTokens = tokens.map((t: any) => ({
-      ...t,
+      id: t.id,
+      name: t.name,
+      createdAt: t.createdAt,
+      lastUsedAt: t.lastUsedAt,
       tokenPreview: '••••••••'
     }))
 

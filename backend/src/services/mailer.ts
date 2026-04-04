@@ -47,7 +47,7 @@ export class MailgunService {
             Buffer.from(attachment.data, 'base64'),
             {
               filename: attachment.filename,
-              contentID: attachment.cid
+              contentType: 'image/png'
             } as any
           )
         }

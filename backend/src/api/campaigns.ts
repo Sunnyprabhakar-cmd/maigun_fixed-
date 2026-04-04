@@ -123,10 +123,10 @@ router.post('/:id/send-test', async (req: Request, res: Response) => {
     const html = buildEmailHtml({
       template: campaign.template,
       data: { campaign_id: campaign.id, email: testEmail },
-      imageUrl: campaign.imageUrl || undefined,
-      imageCid: campaign.imageCid || undefined,
-      sourceType: campaign.sourceType as 'cid' | 'url',
-      webhookUrl: campaign.webhookUrl || undefined
+      imageUrl: campaign.imageUrl ?? undefined,
+      imageCid: campaign.imageCid ?? undefined,
+      sourceType: (campaign.sourceType === 'cid' ? 'cid' : 'url') as 'cid' | 'url',
+      webhookUrl: campaign.webhookUrl ?? undefined
     })
 
     // Send via Mailgun
@@ -173,11 +173,11 @@ router.post('/:id/send', async (req: Request, res: Response) => {
       try {
         const html = buildEmailHtml({
           template: campaign.template,
-          data: (recipient.data as Record<string, any>) || { campaign_id: campaign.id, email: recipient.email },
-          imageUrl: campaign.imageUrl || undefined,
-          imageCid: campaign.imageCid || undefined,
-          sourceType: campaign.sourceType as 'cid' | 'url',
-          webhookUrl: campaign.webhookUrl || undefined
+          data: (recipient.data as any) || { campaign_id: campaign.id, email: recipient.email },
+          imageUrl: campaign.imageUrl ?? undefined,
+          imageCid: campaign.imageCid ?? undefined,
+          sourceType: (campaign.sourceType === 'cid' ? 'cid' : 'url') as 'cid' | 'url',
+          webhookUrl: campaign.webhookUrl ?? undefined
         })
 
         await mailer.sendEmail({
