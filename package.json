@@ -9,6 +9,8 @@
     "build": "npm run build:desktop || npm run build:render",
     "build:desktop": "electron-vite build",
     "build:render": "cd backend && npm ci && npm run db:generate && npm run db:push && npm run build",
+    "db:generate": "cd backend && npm run db:generate",
+    "db:push": "cd backend && npm run db:push",
     "preview": "electron-vite preview",
     "test:ui": "node --import ./backend/node_modules/tsx/dist/loader.mjs --import ./src/renderer/src/test/register-dom.ts --test src/renderer/src/**/*.ui.test.tsx",
     "test:renderer": "node --import ./backend/node_modules/tsx/dist/loader.mjs --test src/renderer/src/**/*.test.ts",
