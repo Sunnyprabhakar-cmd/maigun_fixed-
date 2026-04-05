@@ -1,5 +1,7 @@
 # Backend - Configuration Reference
 
+Active application code for this repo lives under `backend/`. The root package only wraps backend scripts so local build/test commands stay stable.
+
 ## Environment Variables
 
 ### Required for Production
@@ -16,7 +18,7 @@
 
 ### Example Configurations
 
-#### Development (Local SQLite)
+#### Development (Local PostgreSQL)
 ```env
 NODE_ENV=development
 PORT=3000
@@ -42,11 +44,11 @@ ELECTRON_ORIGIN=*
 
 ## Prisma Database Setup
 
-### Local Development (File-Based)
+### Local Development (PostgreSQL)
 ```prisma
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 ```
 
@@ -105,7 +107,7 @@ Mailgun signs webhooks with HMAC-SHA256:
 timestamp + token → HMAC-SHA256(API_KEY) → signature
 ```
 
-We verify this in `src/api/webhooks.ts`.
+We verify this in `backend/src/api/webhooks.ts`.
 
 ## Database Models
 

@@ -5,6 +5,7 @@ This guide reflects the current project behavior:
 - the Electron app prefers hosted sync and hosted send
 - the desktop app still keeps local fallback behavior
 - Render deploys the backend with Prisma schema generation and `db:push`
+- the code that actually builds in this branch lives under `backend/`
 
 ## Render Services
 
@@ -98,10 +99,20 @@ cd backend
 npm test
 ```
 
-### Desktop Build
+### Local Build Check
 ```bash
 npm run build
 ```
+
+This validates the backend build from the repo root.
+
+If you want the Render-style deployment build locally, run:
+
+```bash
+npm run build:render
+```
+
+That command still expects a reachable `DATABASE_URL` because it runs `prisma db push`.
 
 ### End-To-End Smoke Test
 
