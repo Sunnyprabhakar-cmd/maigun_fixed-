@@ -6,8 +6,11 @@ import {
   buildWrappedEmailHtml,
   buildInterpolatedTextFallback
 } from '../shared/email-layout.js'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-interface BuildEmailHtmlOptions {
+export interface BuildEmailHtmlOptions {
   template?: string
   htmlBody?: string
   textBody?: string
@@ -47,6 +50,35 @@ interface BuildEmailHtmlOptions {
   webhookUrl?: string
 }
 
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
+
+const SOCIAL_ICON_CID: Record<string, string> = {
+  facebook: 'social_facebook',
+  instagram: 'social_instagram',
+  x: 'social_x',
+  linkedin: 'social_linkedin',
+  whatsapp: 'social_whatsapp',
+  youtube: 'social_youtube'
+}
+
+function resolveSocialIconPath(fileName: string): string {
+  const candidates = [
+    resolve(process.cwd(), 'src/shared/social-icons', fileName),
+    resolve(process.cwd(), '../src/shared/social-icons', fileName),
+    resolve(__dirname, '../../../src/shared/social-icons', fileName)
+  ]
+  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0]
+}
+
+const SOCIAL_ICON_PATHS: Record<string, string> = {
+  facebook: resolveSocialIconPath('facebook.png'),
+  instagram: resolveSocialIconPath('instagram.png'),
+  x: resolveSocialIconPath('x.png'),
+  linkedin: resolveSocialIconPath('linkedin.png'),
+  whatsapp: resolveSocialIconPath('whatsapp.png'),
+  youtube: resolveSocialIconPath('youtube.png')
+}
+
 function resolveImageSrc(sourceType: string, imageUrl?: string, imageCid?: string): string {
   if (sourceType === 'cid' && imageCid) {
     return `cid:${imageCid}`
@@ -57,12 +89,12 @@ function resolveImageSrc(sourceType: string, imageUrl?: string, imageCid?: strin
   return ''
 }
 
-function buildSocialLink(href: string | undefined, label: string, size: number): string {
+function buildSocialIconLink(href: string | undefined, label: string, cidRef: string, size: number): string {
   const url = normalizeLinkUrl(String(href || ''))
   if (!url) {
     return ''
   }
-  return `<a href="${url}" aria-label="${label}" title="${label}" style="display:inline-block;margin:0 4px;padding:0 10px;height:${size}px;line-height:${size}px;border-radius:999px;background:#f5efea;border:1px solid #d9c9b7;color:#5f4936;font-size:12px;text-decoration:none;">${label}</a>`
+  return `<a href="${url}" aria-label="${label}" title="${label}" style="display:inline-block;margin:0 2px;vertical-align:middle;"><img src="cid:${cidRef}" alt="${label}" style="width:${size}px;height:${size}px;border-radius:50%;display:block;border:none;" /></a>`
 }
 
 export function buildEmailHtml(options: BuildEmailHtmlOptions): string {
@@ -101,12 +133,12 @@ export function buildEmailHtml(options: BuildEmailHtmlOptions): string {
   const bodyHasBannerCid = bodyContainsCidImage(body, options.bannerSourceType === 'cid' ? options.bannerCid : undefined)
   const bodyHasInlineCid = bodyContainsCidImage(body, options.inlineImageSourceType === 'cid' ? options.inlineImageCid : undefined)
   const socialLinks = [
-    buildSocialLink(options.facebookUrl, 'Facebook', socialIconSize),
-    buildSocialLink(options.instagramUrl, 'Instagram', socialIconSize),
-    buildSocialLink(options.xUrl, 'X', socialIconSize),
-    buildSocialLink(options.linkedinUrl, 'LinkedIn', socialIconSize),
-    buildSocialLink(options.whatsappUrl, 'WhatsApp', socialIconSize),
-    buildSocialLink(options.youtubeUrl, 'YouTube', socialIconSize)
+    buildSocialIconLink(options.facebookUrl, 'Facebook', SOCIAL_ICON_CID.facebook, socialIconSize),
+    buildSocialIconLink(options.instagramUrl, 'Instagram', SOCIAL_ICON_CID.instagram, socialIconSize),
+    buildSocialIconLink(options.xUrl, 'X', SOCIAL_ICON_CID.x, socialIconSize),
+    buildSocialIconLink(options.linkedinUrl, 'LinkedIn', SOCIAL_ICON_CID.linkedin, socialIconSize),
+    buildSocialIconLink(options.whatsappUrl, 'WhatsApp', SOCIAL_ICON_CID.whatsapp, socialIconSize),
+    buildSocialIconLink(options.youtubeUrl, 'YouTube', SOCIAL_ICON_CID.youtube, socialIconSize)
   ].filter(Boolean).join('')
   const unsubscribeUrl = interpolateTemplate('{{unsubscribe_url}}', {
     ...options.data,
@@ -146,6 +178,19 @@ export function buildTextFallback(options: BuildEmailHtmlOptions): string {
     options.data,
     String(options.htmlBody || options.template || '')
   )
+}
+
+export function getSocialIconInlineAttachments(): Array<{ filename: string; data: string; cid: string }> {
+  return Object.entries(SOCIAL_ICON_PATHS).flatMap(([key, filePath]) => {
+    if (!existsSync(filePath)) {
+      return []
+    }
+    return [{
+      filename: `${key}.png`,
+      data: readFileSync(filePath).toString('base64'),
+      cid: SOCIAL_ICON_CID[key]
+    }]
+  })
 }
 
 export { resolveImageSrc, normalizeLinkUrl, interpolateTemplate }

@@ -34,7 +34,7 @@ ELECTRON_ORIGIN=http://localhost:5173
 ```env
 NODE_ENV=production
 PORT=3000
-DATABASE_URL=postgresql://user:pass@host.render.internal:5432/db
+DATABASE_URL=postgresql://user:pass@host.region-postgres.render.com:5432/db?sslmode=require
 MAILGUN_API_KEY=key-xxxxxx
 MAILGUN_DOMAIN=yourdomain.mailgun.org
 API_TOKEN=[strong-random-token]
@@ -62,7 +62,7 @@ datasource db {
 }
 ```
 
-Environment variable: `DATABASE_URL=postgresql://...`
+Use the external Render Postgres URL locally, and include `?sslmode=require`.
 
 ## API Authentication
 
