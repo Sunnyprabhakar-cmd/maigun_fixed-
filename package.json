@@ -6,6 +6,7 @@
   "main": "dist/main/main.js",
   "scripts": {
     "dev": "electron-vite dev",
+    "start": "cd backend && npm start",
     "build": "npm run build:desktop || npm run build:render",
     "build:desktop": "electron-vite build",
     "build:render": "cd backend && npm ci && npm run db:generate && npm run db:push && npm run build",
